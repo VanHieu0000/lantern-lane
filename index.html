@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯市 Lantern Lane</title>
+<meta name="description" content="灯市游戏平台演示。仅限游戏币娱乐，不能充值真钱或提现。">
+<meta name="theme-color" content="#0a2630">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><ellipse cx='16' cy='16' rx='12' ry='10' fill='%23ff7a2e'/><path d='M11 5h10v3H11zM11 24h10v3H11z' fill='%23e0a64a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@500&family=ZCOOL+XiaoWei&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#gate" aria-label="灯市 Lantern Lane">灯市</a>
+  <nav>
+    <a href="#lobby" data-zh="游戏大厅" data-en="Games">游戏大厅</a>
+    <a href="#booth" data-zh="领游戏币" data-en="Coins">领游戏币</a>
+    <a href="admin.html" data-zh="管理后台" data-en="Admin">管理后台</a>
+  </nav>
+  <div class="tools">
+    <span class="lang"><button data-lang="zh" lang="zh">中</button><button data-lang="en" lang="en">EN</button></span>
+    <button class="btn small" id="passBtn"></button>
+  </div>
+</header>
+<p class="demo" data-zh="演示版 · 只用游戏币 · 不能提现" data-en="Demo · play coins only · no cash-out">演示版 · 只用游戏币 · 不能提现</p>
+
+<main>
+<section class="walk" id="gate">
+  <div class="stage">
+    <canvas id="street" aria-hidden="true"></canvas>
+    <div class="hero">
+      <h1 data-zh="今晚，逛灯市" data-en="Tonight, walk the lane">今晚，逛灯市</h1>
+      <p data-zh="一条街，五个摊位。往下走，灯会为你亮起来。" data-en="One street, five stalls. Keep walking and the lights come on for you.">一条街，五个摊位。往下走，灯会为你亮起来。</p>
+      <div class="row"><a class="btn" href="#lobby" data-zh="直接去大厅" data-en="Go to the games">直接去大厅</a></div>
+    </div>
+    <div id="caps"></div>
+    <div class="path" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<section class="lobby" id="lobby">
+  <div class="head">
+    <h2 data-zh="挑一块招牌" data-en="Pick a sign">挑一块招牌</h2>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="rail" id="rail"></div>
+</section>
+
+<section class="booth" id="booth">
+  <figure><img src="media/temple-lanterns.jpg" alt="夜里挂在屋檐下的一排灯笼" loading="lazy" width="1024" height="683"></figure>
+  <div class="counter">
+    <h2 data-zh="换币摊" data-en="The coin booth">换币摊</h2>
+    <p data-zh="选一张票，提交后由后台审核，通过就到账。" data-en="Choose a ticket and send it. Admin approves it, then the coins arrive.">选一张票，提交后由后台审核，通过就到账。</p>
+    <form id="topup">
+      <div class="tickets" id="tickets"></div>
+      <div class="ways">
+        <label><input type="radio" name="way" value="demo-qr" checked><span data-zh="扫码（演示）" data-en="QR (demo)">扫码（演示）</span></label>
+        <label><input type="radio" name="way" value="demo-bank"><span data-zh="转账（演示）" data-en="Bank (demo)">转账（演示）</span></label>
+      </div>
+      <button class="btn" data-zh="提交申请" data-en="Send request">提交申请</button>
+    </form>
+    <ul class="mine" id="mine"></ul>
+  </div>
+</section>
+
+<section class="pass" id="pass">
+  <video src="media/lion.mp4" poster="media/lion.jpg" muted loop playsinline preload="none"></video>
+  <div class="passin">
+    <div class="card" id="card"><b>灯市</b><span id="cardName"></span><em id="cardCoins"></em><small data-zh="灯市通行证" data-en="Market pass">灯市通行证</small></div>
+    <form id="login">
+      <h2 data-zh="拿好你的通行证" data-en="Take your market pass">拿好你的通行证</h2>
+      <label for="name" data-zh="写个昵称就能进，演示版不用密码。" data-en="Just write a nickname. The demo needs no password.">写个昵称就能进，演示版不用密码。</label>
+      <div class="row"><input id="name" maxlength="12" autocomplete="off" required><button class="btn" data-zh="进入灯市" data-en="Enter">进入灯市</button></div>
+      <button type="button" class="link" id="out" data-zh="退出登录" data-en="Log out">退出登录</button>
+    </form>
+  </div>
+</section>
+
+<section class="back">
+  <div>
+    <h2 data-zh="摊位后面" data-en="Behind the stall">摊位后面</h2>
+    <p data-zh="老板在这里管用户、游戏和充值记录。您在前台提交的申请，后台马上能看到。" data-en="The owner manages users, games and top-up records here. A request sent on the site shows up in admin at once.">老板在这里管用户、游戏和充值记录。您在前台提交的申请，后台马上能看到。</p>
+    <a class="btn" href="admin.html" data-zh="打开管理后台" data-en="Open admin">打开管理后台</a>
+  </div>
+  <table id="ledger"></table>
+</section>
+
+<section class="rise" id="rise">
+  <video src="media/lanterns.mp4" poster="media/lanterns.jpg" muted loop playsinline preload="none"></video>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div>
+    <h2 data-zh="走之前，放一盏灯" data-en="Before you go, light one lantern">走之前，放一盏灯</h2>
+    <button class="btn" id="fly" data-zh="放灯" data-en="Let it fly">放灯</button>
+  </div>
+</section>
+</main>
+<footer>
+  <p data-zh="灯市是演示网站。18 岁以上使用，只用游戏币，不能提现。数据只保存在您的浏览器里。" data-en="Lantern Lane is a demo. Adults 18+ only, play coins only, no cash-out. Data stays in your browser.">灯市是演示网站。18 岁以上使用，只用游戏币，不能提现。数据只保存在您的浏览器里。</p>
+</footer>
+
+<dialog id="game"><div class="screen"><svg viewBox="0 0 64 64" aria-hidden="true"></svg><h3></h3><p></p></div><button class="btn" id="closeGame" data-zh="回到大厅" data-en="Back to the games">回到大厅</button></dialog>
+<div class="toast" role="status" id="toast"></div>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>
