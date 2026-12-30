@@ -1,0 +1,15 @@
+import { askTopup, esc, get, me, num, t, topStatus, way } from './store.js';
+import { $, start, toast } from './shell.js';
+let step = 1, coins = 1000, method = 'qr', last = '';
+function draw() {
+  const u = me(), packs = get().packs.filter(p => p.on); if (!packs.some(p => p.coins === coins)) coins = packs[0]?.coins;
+  const order = get().topups.find(x => x.id === last);
+  $('#flow').innerHTML = !u ? `<h2>${t('先登录，再充值', 'Log in to top up')}</h2><p>${t('这样游戏币才知道送到谁那里。', 'Then your coins know where to go.')}</p><a class="btn" href="account.html?next=wallet.html">${t('登录 / 注册', 'Log in or register')}</a>`
+    : step === 1 ? `<h2>${t('选一张票', 'Choose a ticket')}</h2><form id="f1"><div class="tickets">${packs.map(p => `<label><input type="radio" name="pack" value="${p.coins}" ${p.coins === coins ? 'checked' : ''}><span><b>${num(p.coins)}</b><i>${t('游戏币', 'play coins')}</i></span></label>`).join('')}</div><div class="ways">${['qr', 'bank'].map(m => `<label><input type="radio" name="way" value="${m}" ${m === method ? 'checked' : ''}><span>${way(m)}</span></label>`).join('')}</div><button class="btn">${t('下一步', 'Next')}</button></form>`
+    : step === 2 ? `<h2>${t('确认充值', 'Check your top-up')}</h2><dl><dt>${t('账户', 'Account')}</dt><dd>${esc(u.name)}</dd><dt>${t('游戏币', 'Play coins')}</dt><dd>${num(coins)}</dd><dt>${t('方式', 'Method')}</dt><dd>${way(method)}</dd></dl><p class="tip">${t('这是演示，不会收钱。正式版在这里接支付渠道。', 'This is a preview and takes no money. The live version connects the payment channel here.')}</p><div class="row"><button class="btn" id="send">${t('提交充值', 'Send top-up')}</button><button class="btn quiet" id="back">${t('返回修改', 'Go back')}</button></div>`
+    : `<h2>${order?.status === 'ok' ? t('游戏币到账了', 'Your coins are here') : order?.status === 'no' ? t('这次没有通过', 'This one was declined') : t('已提交，等待审核', 'Sent, waiting for approval')}</h2><p>${t('单号', 'Order')} ${last}, ${num(order?.coins || 0)} ${t('游戏币', 'play coins')}</p><div class="row"><a class="btn" href="${order?.status === 'ok' ? 'lobby.html' : 'admin.html'}">${order?.status === 'ok' ? t('去玩游戏', 'Go and play') : t('去后台审核', 'Approve it in admin')}</a><button class="btn quiet" id="again">${t('再充一次', 'Top up again')}</button></div>`;
+  $('#orders').innerHTML = u ? get().topups.filter(x => x.user === u.id).slice(0, 8).map(x => `<tr><td>${x.id}</td><td>+${num(x.coins)}</td><td>${way(x.method)}</td><td>${x.at}</td><td class="${x.status}">${topStatus(x.status)}</td></tr>`).join('') || `<tr><td>${t('还没有充值记录。', 'No top-ups yet.')}</td></tr>` : ''; $('#past').hidden = !u;
+}
+document.addEventListener('submit', e => { if (e.target.id !== 'f1') return; e.preventDefault(); const f = new FormData(e.target); coins = +f.get('pack'); method = f.get('way'); step = 2; draw(); });
+document.addEventListener('click', e => { const id = e.target.id; if (id === 'send') { last = askTopup(coins, method); step = 3; draw(); toast(t('充值申请已提交。', 'Top-up sent.')); } if (id === 'back' || id === 'again') { step = 1; draw(); } });
+start(draw);

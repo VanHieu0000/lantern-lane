@@ -1,0 +1,27 @@
+import { CATS, esc, fav, get, lang, me, num, t, topStatus } from './store.js';
+import { $, $$, calm, signCard, start, toast } from './shell.js';
+import { startFilm } from './film.js';
+const lines = { pc: ['大屏慢慢玩，坐下就不想走。', 'Big screens. Sit down and stay a while.'], pg: ['手机打开就能玩，边走边转。', 'Made for your phone. Play as you walk.'], card: ['两张一样就拿走，看谁先清台。', 'Match two, take them, clear the table.'], fish: ['网撒下去，看看今晚河里有什么。', 'Cast the net and see what swims tonight.'], bac: ['茶已经泡好，牌刚刚洗过。', 'The tea is ready and the cards are fresh.'] };
+$('#caps').innerHTML = Object.keys(CATS).map((id, i) => `<div class="cap ${i % 2 ? 'r' : 'l'}"><h2 data-zh="${CATS[id].zh}" data-en="${CATS[id].en}"></h2><p data-zh="${lines[id][0]}" data-en="${lines[id][1]}"></p><a class="btn" href="lobby.html?c=${id}" data-zh="看看这个摊" data-en="See this stall"></a></div>`).join('');
+start(() => { const s = get(), n = s.notice; $('#notice').hidden = !n.on; $('#notice').textContent = n[lang()]; $('#rail').innerHTML = s.games.filter(g => g.on && g.hot).map(signCard).join(''); $('#ledger').innerHTML = '<tbody>' + s.topups.slice(0, 5).map(x => `<tr><td>${x.id}</td><td>${esc(s.users.find(u => u.id === x.user)?.name)}</td><td>+${num(x.coins)}</td><td class="${x.status}">${topStatus(x.status)}</td></tr>`).join('') + '</tbody>'; $('#login').hidden = !!me(); $('#inside').hidden = !me(); });
+$('#login').onsubmit = e => { e.preventDefault(); location.href = 'account.html?new=' + encodeURIComponent($('#name').value.trim()); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-fav]'); if (b && !fav(b.dataset.fav)) toast(t('登录后就能收藏。', 'Log in to save games.')); });
+
+const walk = $('.walk'), caps = $$('.cap'), hero = $('.hero'), dot = $('.path i'), cl = v => Math.min(1, Math.max(0, v)); let street = startFilm($('#film'), { calm }), p = 0;
+function onScroll() { p = cl(scrollY / (walk.offsetHeight - innerHeight)); const k = p * 6, h = cl(1 - k * 2.6); $('.top').classList.toggle('solid', p >= 1); street.set(p); hero.style.opacity = h; hero.style.visibility = h ? 'visible' : 'hidden'; caps.forEach((c, i) => { const o = cl((.42 - Math.abs(k - i - 1)) * 6); c.style.opacity = o; c.style.visibility = o ? 'visible' : 'hidden'; }); dot.style.top = p * 100 + '%'; }
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+// live 3D only where there is a real graphics card and a mouse
+(async () => {
+  const q = new URLSearchParams(location.search).get('view'); let gpu = ''; try { const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); gpu = g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+  await street.ready; document.documentElement.dataset.film = '1';
+  if (q === 'film' || (q !== '3d' && (!gpu || /swiftshader|basic render|llvmpipe|software/i.test(gpu) || !matchMedia('(pointer:fine) and (min-width:900px)').matches || navigator.connection?.saveData))) return;
+  try { await Promise.all([document.fonts.load('80px "ZCOOL XiaoWei"', '灯市电脑游戏PG棋牌捕鱼百家乐中發東南西北萬茶面馆笼糖水铺书局米线钟表花店豆转画小龙芒果派对'), document.fonts.load('500 40px "Noto Sans Thai"', 'เกม')]).catch(() => {});
+    const c = $('#street'), film = street, live = await (await import('./street.js')).buildStreet(c, { calm }); document.documentElement.dataset.ms = Math.round(live.ms); if (live.ms > 40 && q !== '3d') { live.dispose(); return; } live.set(p); live.start(); street = live; live.onSlow(() => { street = film; film.set(p); c.classList.remove('on'); live.dispose(); }); setTimeout(() => { if (street === live) c.classList.add('on'); }, 900); document.documentElement.dataset.live = '1';
+  } catch (err) { console.warn('Live 3D is not available, keeping the film.', err); }
+})();
+for (const v of $$('video')) new IntersectionObserver(([e]) => { if (e.isIntersecting && !calm) v.play().catch(() => {}); else v.pause(); }).observe(v);
+
+// lantern release
+const sky = $('#sky'), g = sky.getContext('2d'); let L = [], run = false; const fit = () => { sky.width = sky.clientWidth; sky.height = sky.clientHeight; };
+function step(prev) { requestAnimationFrame(ts => { const dt = Math.min((ts - prev) / 1000, .1); g.clearRect(0, 0, sky.width, sky.height); L = L.filter(l => l.y > -90); for (const l of L) { l.y -= l.v * dt; const x = l.x + Math.sin(ts / 1400 + l.p) * 16, r = l.s, a = g.createRadialGradient(x, l.y, 0, x, l.y, r * 3.4); a.addColorStop(0, '#ff9d4a77'); a.addColorStop(1, '#ff9d4a00'); g.fillStyle = a; g.fillRect(x - r * 4, l.y - r * 4, r * 8, r * 8); const b = g.createLinearGradient(0, l.y - r, 0, l.y + r); b.addColorStop(0, '#e8602c'); b.addColorStop(1, '#ffdf9a'); g.fillStyle = b; g.beginPath(); g.moveTo(x - r * .55, l.y + r); g.bezierCurveTo(x - r * 1.1, l.y - r * .4, x - r * .8, l.y - r * 1.2, x, l.y - r * 1.2); g.bezierCurveTo(x + r * .8, l.y - r * 1.2, x + r * 1.1, l.y - r * .4, x + r * .55, l.y + r); g.fill(); } if (L.length) step(ts); else run = false; }); }
+$('#fly').onclick = () => { if (!L.length) fit(); for (let i = 0; i < (calm ? 16 : 40); i++) { const s = i ? 9 + Math.random() * 24 : 40; L.push({ x: i ? Math.random() * sky.width : sky.width / 2, y: i ? sky.height * (.55 + Math.random() * .7) : sky.height * .8, s, v: 40 + s * 2.4 + Math.random() * 40, p: Math.random() * 6 }); } if (!run) { run = true; step(performance.now()); } toast(t('愿你今晚好心情。', 'Have a lovely night.')); };
